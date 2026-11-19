@@ -1,0 +1,17 @@
+node_modules
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.dart_tool/
+flutter_application_1/build/
+*.log
+*.rar
+*.zip
+*.exe
+fabric-samples/
+fabric-ca-binaries.tar.gz
+*.db
+*.sqlite
+*.sqlite3
