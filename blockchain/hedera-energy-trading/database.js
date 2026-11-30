@@ -1,17 +1,14 @@
 /**
  * Database Manager for Energy Trading
- * Manages factory records in PostgreSQL database
- * 
- * SECURITY WARNING: Private keys are stored in plain text in the database.
- * For production use, implement encryption using:
- * - AWS KMS, Azure Key Vault, or HashiCorp Vault for key management
- * - Database-level encryption at rest
- * - Application-level encryption before storing keys
+ * Manages factories, trades (offers) and history in PostgreSQL.
+ *
+ * SECURITY WARNING: factory private keys are stored in plain text.
+ * For production use, store them in a key vault (AWS KMS, Azure Key Vault,
+ * HashiCorp Vault) or encrypt them before saving.
  */
 
 const { Pool } = require('pg');
 
-// PostgreSQL connection pool
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
   port: process.env.DB_PORT || 5433,
@@ -20,29 +17,47 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD || 'postgres'
 });
 
-// Log connection details for debugging
-console.log(`📊 Database configuration:`);
-console.log(`   Host: ${process.env.DB_HOST || 'localhost'}`);
-console.log(`   Port: ${process.env.DB_PORT || 5433}`);
-console.log(`   Database: ${process.env.DB_NAME || 'ecoguardians'}`);
-console.log(`   User: ${process.env.DB_USER || 'postgres'}`);
+console.log(`📊 Database: ${process.env.DB_USER || 'postgres'}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || 5433}/${process.env.DB_NAME || 'ecoguardians'}`);
 
-// Handle pool errors
 pool.on('error', (err) => {
   console.error('❌ Unexpected error on idle client', err);
 });
 
 /**
- * Initialize database with required tables
- * @returns {Promise<void>} Resolves when database is initialized
+ * PostgreSQL folds unquoted column names to lower case (factoryId -> factoryid).
+ * The code uses camelCase, so rows are mapped back to these names.
+ */
+const CAMEL_COLUMNS = [
+  'factoryId', 'passwordHash', 'hederaAccountId', 'hederaPrivateKey', 'energyType',
+  'energyBalance', 'currencyBalance', 'dailyConsumption', 'availableEnergy',
+  'createdAt', 'updatedAt', 'tradeId', 'sellerId', 'buyerId', 'pricePerUnit',
+  'totalPrice', 'hederaTransactionId', 'transactionType', 'relatedFactoryId',
+  'feeAmount', 'sellerReceived', 'executedAt'
+];
+const COLUMN_MAP = Object.fromEntries(CAMEL_COLUMNS.map((c) => [c.toLowerCase(), c]));
+
+const NUMERIC_COLUMNS = new Set(['timestamp', 'createdAt', 'updatedAt', 'executedAt']);
+
+function mapRow(row) {
+  if (!row) return row;
+  const out = {};
+  for (const [key, value] of Object.entries(row)) {
+    const name = COLUMN_MAP[key] || key;
+    // BIGINT columns come back as strings; timestamps fit safely in a JS number
+    out[name] = NUMERIC_COLUMNS.has(name) && value !== null ? Number(value) : value;
+  }
+  return out;
+}
+
+/**
+ * Create tables and apply migrations. Safe to run on every start.
  */
 async function initDatabase() {
-  const client = await pool.connect().catch(err => {
+  const client = await pool.connect().catch((err) => {
     console.error('❌ Database connection failed:', err.message);
     throw err;
   });
   try {
-    // Create factories table
     await client.query(`
       CREATE TABLE IF NOT EXISTS factories (
         factoryId TEXT PRIMARY KEY,
@@ -60,30 +75,33 @@ async function initDatabase() {
       )
     `);
 
-    // Create trades table
+    // buyerId is NULL while an offer is open to every factory
     await client.query(`
       CREATE TABLE IF NOT EXISTS trades (
         tradeId TEXT PRIMARY KEY,
         sellerId TEXT NOT NULL,
-        buyerId TEXT NOT NULL,
+        buyerId TEXT,
         amount REAL NOT NULL,
         pricePerUnit REAL NOT NULL,
         totalPrice REAL NOT NULL,
         status TEXT DEFAULT 'pending',
         hederaTransactionId TEXT,
+        feeAmount REAL DEFAULT 0,
+        sellerReceived REAL,
+        executedAt BIGINT,
         timestamp BIGINT DEFAULT EXTRACT(EPOCH FROM NOW()),
         FOREIGN KEY (sellerId) REFERENCES factories(factoryId),
         FOREIGN KEY (buyerId) REFERENCES factories(factoryId)
       )
     `);
 
-    // Create transaction history table
     await client.query(`
       CREATE TABLE IF NOT EXISTS transaction_history (
         id SERIAL PRIMARY KEY,
         factoryId TEXT NOT NULL,
         transactionType TEXT NOT NULL,
         amount REAL NOT NULL,
+        unit TEXT,
         relatedFactoryId TEXT,
         hederaTransactionId TEXT,
         timestamp BIGINT DEFAULT EXTRACT(EPOCH FROM NOW()),
@@ -91,52 +109,66 @@ async function initDatabase() {
       )
     `);
 
+    // Migrations for databases created by earlier versions
+    await client.query(`ALTER TABLE trades ALTER COLUMN buyerId DROP NOT NULL`);
+    await client.query(`ALTER TABLE trades ADD COLUMN IF NOT EXISTS feeAmount REAL DEFAULT 0`);
+    await client.query(`ALTER TABLE trades ADD COLUMN IF NOT EXISTS sellerReceived REAL`);
+    await client.query(`ALTER TABLE trades ADD COLUMN IF NOT EXISTS executedAt BIGINT`);
+    await client.query(`ALTER TABLE transaction_history ADD COLUMN IF NOT EXISTS unit TEXT`);
+
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_trades_seller ON trades(sellerId)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_trades_buyer ON trades(buyerId)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_trades_status ON trades(status)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS idx_history_factory ON transaction_history(factoryId)`);
+
     console.log('✓ Database initialized');
   } finally {
     client.release();
   }
 }
 
-/**
- * Get database connection from pool
- */
 function getDatabase() {
   return pool;
 }
 
-/**
- * Execute a database query
- */
+/** Run a query. `db` is the pool or a client inside a transaction. */
 async function dbRun(db, query, params = []) {
   const result = await db.query(query, params);
+  result.rows = result.rows.map(mapRow);
   return result;
 }
 
-/**
- * Get a single row from database
- */
+/** First row, with camelCase column names. */
 async function dbGet(db, query, params = []) {
   const result = await db.query(query, params);
-  return result.rows[0];
+  return mapRow(result.rows[0]);
 }
 
-/**
- * Get all rows from database
- */
+/** All rows, with camelCase column names. */
 async function dbAll(db, query, params = []) {
   const result = await db.query(query, params);
-  return result.rows;
+  return result.rows.map(mapRow);
 }
 
 /**
- * Close database connection (for pool, this is not typically needed)
- * Note: With connection pooling, individual connections are managed automatically.
- * Call pool.end() only when shutting down the entire application.
- * This function is kept for API compatibility with the previous SQLite implementation.
+ * Run `work(client)` inside a database transaction (all or nothing).
  */
-async function closeDatabase(db) {
-  // With connection pool, we typically don't close it
-  // This is here for API compatibility
+async function withTransaction(work) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function closeDatabase() {
   return Promise.resolve();
 }
 
@@ -146,5 +178,6 @@ module.exports = {
   dbRun,
   dbGet,
   dbAll,
+  withTransaction,
   closeDatabase
 };

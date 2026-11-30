@@ -1,0 +1,210 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Architecture EcoGuardians</title>
+<style>
+  html,body{margin:0;background:#f6f8f7;font-family:"Segoe UI",Arial,sans-serif}
+  svg text{font-family:"Segoe UI",Arial,sans-serif}
+  .t{font-size:17px;font-weight:600;fill:#14231c}
+  .s{font-size:13px;fill:#4a5a52}
+  .p{font-size:11.5px;fill:#6b7a72;font-family:Consolas,monospace}
+  .lay{font-size:13px;font-weight:700;letter-spacing:1.5px;fill:#ffffff}
+  .lbl{font-size:12px;fill:#2d3b34;font-weight:600}
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1130" viewBox="0 0 1600 1130">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d4d45"/></marker>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".12"/></filter>
+  </defs>
+
+  <!-- Title -->
+  <text x="800" y="52" text-anchor="middle" style="font-size:32px;font-weight:700;fill:#0f3d2a">EcoGuardians — Architecture du système</text>
+  <text x="800" y="82" text-anchor="middle" class="s" style="font-size:15px">Plateforme industrielle de surveillance énergétique (IA + IoT) et d'échange d'énergie sur Hedera Hashgraph</text>
+
+  <!-- ===== Layer bands ===== -->
+  <!-- 1 Présentation -->
+  <rect x="30" y="110" width="1540" height="170" rx="14" fill="#e8f0fb" stroke="#b9cdea"/>
+  <rect x="30" y="110" width="44" height="170" rx="14" fill="#3b6fb6"/>
+  <text transform="translate(58,195) rotate(-90)" text-anchor="middle" class="lay">PRÉSENTATION</text>
+
+  <!-- 2 Services -->
+  <rect x="30" y="320" width="1540" height="300" rx="14" fill="#eaf5ee" stroke="#b7dcc3"/>
+  <rect x="30" y="320" width="44" height="300" rx="14" fill="#2f8a57"/>
+  <text transform="translate(58,470) rotate(-90)" text-anchor="middle" class="lay">SERVICES BACKEND &amp; IA</text>
+
+  <!-- 3 Données -->
+  <rect x="30" y="660" width="1540" height="200" rx="14" fill="#f4eefb" stroke="#d6c6ec"/>
+  <rect x="30" y="660" width="44" height="200" rx="14" fill="#7a4fb3"/>
+  <text transform="translate(58,760) rotate(-90)" text-anchor="middle" class="lay">DONNÉES &amp; BLOCKCHAIN</text>
+
+  <!-- 4 IoT -->
+  <rect x="30" y="900" width="1540" height="190" rx="14" fill="#fcf2e6" stroke="#ecd3b0"/>
+  <rect x="30" y="900" width="44" height="190" rx="14" fill="#c27a22"/>
+  <text transform="translate(58,995) rotate(-90)" text-anchor="middle" class="lay">TERRAIN / IoT</text>
+
+  <!-- ===== Layer 1: Flutter app ===== -->
+  <g filter="url(#sh)">
+    <rect x="420" y="135" width="760" height="120" rx="12" fill="#fff" stroke="#3b6fb6" stroke-width="2"/>
+  </g>
+  <text x="800" y="165" text-anchor="middle" class="t" style="font-size:19px">📱 Application mobile Flutter (Dart)</text>
+  <text x="800" y="188" text-anchor="middle" class="p">flutter_application_1 · Provider · http · WebSocket</text>
+  <g font-size="12">
+    <rect x="445" y="203" width="130" height="34" rx="8" fill="#e8f0fb"/><text x="510" y="225" text-anchor="middle" class="s">Login</text>
+    <rect x="585" y="203" width="130" height="34" rx="8" fill="#e8f0fb"/><text x="650" y="225" text-anchor="middle" class="s">Dashboard</text>
+    <rect x="725" y="203" width="150" height="34" rx="8" fill="#e8f0fb"/><text x="800" y="225" text-anchor="middle" class="s">Mon usine</text>
+    <rect x="885" y="203" width="130" height="34" rx="8" fill="#e8f0fb"/><text x="950" y="225" text-anchor="middle" class="s">Blockchain</text>
+    <rect x="1025" y="203" width="130" height="34" rx="8" fill="#e8f0fb"/><text x="1090" y="225" text-anchor="middle" class="s">Smart contracts</text>
+  </g>
+  <!-- Users -->
+  <g filter="url(#sh)"><rect x="110" y="150" width="250" height="90" rx="12" fill="#fff" stroke="#9db4d6"/></g>
+  <text x="235" y="185" text-anchor="middle" class="t">🏭 Usines / gestionnaires</text>
+  <text x="235" y="210" text-anchor="middle" class="s">zone industrielle</text>
+  <line x1="360" y1="195" x2="418" y2="195" stroke="#3d4d45" stroke-width="2" marker-end="url(#a)"/>
+
+
+  <!-- ===== Layer 2: Services ===== -->
+  <!-- Trading API -->
+  <g filter="url(#sh)"><rect x="110" y="345" width="420" height="250" rx="12" fill="#fff" stroke="#2f8a57" stroke-width="2.5"/></g>
+  <text x="320" y="375" text-anchor="middle" class="t" style="font-size:18px">⚡ API Energy Trading</text>
+  <text x="320" y="397" text-anchor="middle" class="p">Node.js · Express · ws  —  :3000</text>
+  <text x="130" y="428" class="s">• /api/factory/register · login (bcrypt)</text>
+  <text x="130" y="450" class="s">• /api/energy/mint · transfer</text>
+  <text x="130" y="472" class="s">• /api/trade/create · execute</text>
+  <text x="130" y="494" class="s">• /balance · /history · /energy-status</text>
+  <text x="130" y="516" class="s">• WebSocket : notifications temps réel</text>
+  <rect x="130" y="534" width="180" height="42" rx="8" fill="#eaf5ee"/>
+  <text x="220" y="552" text-anchor="middle" class="lbl">energy-trading.js</text>
+  <text x="220" y="568" text-anchor="middle" class="p">logique métier</text>
+  <rect x="325" y="534" width="185" height="42" rx="8" fill="#eaf5ee"/>
+  <text x="417" y="552" text-anchor="middle" class="lbl">hedera-client.js</text>
+  <text x="417" y="568" text-anchor="middle" class="p">SDK Hedera</text>
+
+  <!-- NILM -->
+  <g filter="url(#sh)"><rect x="560" y="345" width="300" height="250" rx="12" fill="#fff" stroke="#2f8a57" stroke-width="2"/></g>
+  <text x="710" y="375" text-anchor="middle" class="t">🔌 Désagrégation (NILM)</text>
+  <text x="710" y="397" text-anchor="middle" class="s">Consommation par équipement</text>
+  <rect x="585" y="415" width="250" height="56" rx="8" fill="#eaf5ee"/>
+  <text x="710" y="438" text-anchor="middle" class="lbl">Gateway Express</text>
+  <text x="710" y="458" text-anchor="middle" class="p">backend_api  —  :3001</text>
+  <line x1="710" y1="471" x2="710" y2="497" stroke="#3d4d45" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="585" y="499" width="250" height="56" rx="8" fill="#eaf5ee"/>
+  <text x="710" y="522" text-anchor="middle" class="lbl">Service Flask (modèle)</text>
+  <text x="710" y="542" text-anchor="middle" class="p">model_service.py  —  :5001</text>
+  <text x="710" y="580" text-anchor="middle" class="p">NILM_SIDED</text>
+
+  <!-- Failure -->
+  <g filter="url(#sh)"><rect x="890" y="345" width="300" height="250" rx="12" fill="#fff" stroke="#2f8a57" stroke-width="2"/></g>
+  <text x="1040" y="375" text-anchor="middle" class="t">🛠️ Détection de pannes</text>
+  <text x="1040" y="397" text-anchor="middle" class="s">Maintenance prédictive</text>
+  <rect x="915" y="415" width="250" height="56" rx="8" fill="#eaf5ee"/>
+  <text x="1040" y="438" text-anchor="middle" class="lbl">Gateway Express</text>
+  <text x="1040" y="458" text-anchor="middle" class="p">express_server  —  :3002</text>
+  <line x1="1040" y1="471" x2="1040" y2="497" stroke="#3d4d45" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="915" y="499" width="250" height="56" rx="8" fill="#eaf5ee"/>
+  <text x="1040" y="522" text-anchor="middle" class="lbl">Flask · PyTorch</text>
+  <text x="1040" y="542" text-anchor="middle" class="p">VAE + classifieur — :5002</text>
+  <text x="1040" y="580" text-anchor="middle" class="p">6 types de défaillance</text>
+
+  <!-- Safety + Demand -->
+  <g filter="url(#sh)"><rect x="1220" y="345" width="320" height="250" rx="12" fill="#fff" stroke="#2f8a57" stroke-width="2" stroke-dasharray="6 4"/></g>
+  <text x="1380" y="375" text-anchor="middle" class="t">📈 Prévision de la demande</text>
+  <text x="1380" y="397" text-anchor="middle" class="s">Consommation future de l'usine</text>
+  <rect x="1245" y="415" width="270" height="56" rx="8" fill="#eaf5ee"/>
+  <text x="1380" y="438" text-anchor="middle" class="lbl">Réseau GRU (Keras)</text>
+  <text x="1380" y="458" text-anchor="middle" class="p">séries temporelles normalisées</text>
+  <rect x="1245" y="485" width="270" height="56" rx="8" fill="#eaf5ee"/>
+  <text x="1380" y="508" text-anchor="middle" class="lbl">training.ipynb</text>
+  <text x="1380" y="528" text-anchor="middle" class="p">entraînement hors-ligne</text>
+  <line x1="1380" y1="551" x2="1380" y2="543" stroke="#3d4d45" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="1245" y="553" width="270" height="30" rx="8" fill="#fff" stroke="#9fb8a8"/>
+  <text x="1380" y="573" text-anchor="middle" class="p">📄 Hospital Building Dataset.xlsx</text>
+
+  <!-- App -> services arrows -->
+  <path d="M560,255 L560,300 L320,300 L320,343" fill="none" stroke="#3b6fb6" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="330" y="293" class="lbl" fill="#3b6fb6">REST + WebSocket</text>
+  <path d="M800,255 L800,300 L710,300 L710,343" fill="none" stroke="#3b6fb6" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="716" y="293" class="lbl">REST</text>
+  <path d="M1040,255 L1040,343" fill="none" stroke="#3b6fb6" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="1048" y="293" class="lbl">REST</text>
+
+  <!-- ===== Layer 3: Data / Blockchain ===== -->
+  <g filter="url(#sh)"><rect x="110" y="685" width="420" height="150" rx="12" fill="#fff" stroke="#7a4fb3" stroke-width="2"/></g>
+  <text x="320" y="718" text-anchor="middle" class="t">🗄️ PostgreSQL</text>
+  <text x="320" y="740" text-anchor="middle" class="p">base « ecoguardians » · schema.sql</text>
+  <text x="135" y="770" class="s">• usines (comptes, hash mot de passe)</text>
+  <text x="135" y="792" class="s">• offres &amp; trades d'énergie</text>
+  <text x="135" y="814" class="s">• historique, relevés, notifications</text>
+
+  <g filter="url(#sh)"><rect x="620" y="685" width="640" height="150" rx="12" fill="#fff" stroke="#7a4fb3" stroke-width="2.5"/></g>
+  <text x="940" y="718" text-anchor="middle" class="t" style="font-size:18px">⛓️ Hedera Hashgraph (Testnet)</text>
+  <text x="940" y="740" text-anchor="middle" class="p">consensus aBFT · ~3-5 s · ~0,0001 $ / tx</text>
+  <rect x="645" y="757" width="290" height="58" rx="8" fill="#f4eefb"/>
+  <text x="790" y="780" text-anchor="middle" class="lbl">Token TEC (HTS)</text>
+  <text x="790" y="800" text-anchor="middle" class="p">Tunisian Energy Coin · mint/associate</text>
+  <rect x="950" y="757" width="290" height="58" rx="8" fill="#f4eefb"/>
+  <text x="1095" y="780" text-anchor="middle" class="lbl">1 compte Hedera / usine</text>
+  <text x="1095" y="800" text-anchor="middle" class="p">transferts signés · traçabilité</text>
+
+  <g filter="url(#sh)"><rect x="1320" y="705" width="220" height="110" rx="12" fill="#fff" stroke="#b9a3d9"/></g>
+  <text x="1430" y="740" text-anchor="middle" class="t">🔍 HashScan</text>
+  <text x="1430" y="764" text-anchor="middle" class="s">explorateur public</text>
+  <text x="1430" y="786" text-anchor="middle" class="s">audit des transactions</text>
+  <line x1="1262" y1="760" x2="1318" y2="760" stroke="#3d4d45" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- Trading -> DB / Hedera -->
+  <line x1="320" y1="597" x2="320" y2="683" stroke="#7a4fb3" stroke-width="2.5" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text x="330" y="645" class="lbl">SQL (pg)</text>
+  <path d="M417,597 L417,632 L800,632 L800,683" fill="none" stroke="#7a4fb3" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="812" y="640" class="lbl" fill="#7a4fb3">@hashgraph/sdk (gRPC)</text>
+
+  <!-- ===== Layer 4: IoT ===== -->
+  <g filter="url(#sh)"><rect x="110" y="925" width="420" height="140" rx="12" fill="#fff" stroke="#c27a22" stroke-width="2"/></g>
+  <text x="320" y="958" text-anchor="middle" class="t">📟 Compteurs &amp; capteurs d'énergie</text>
+  <text x="320" y="984" text-anchor="middle" class="s">consommation / production par usine</text>
+  <text x="320" y="1006" text-anchor="middle" class="s">température, couple, vitesse, usure</text>
+  <text x="320" y="1036" text-anchor="middle" class="p">→ alimente NILM, pannes et surplus (mint)</text>
+
+  <g filter="url(#sh)"><rect x="570" y="925" width="540" height="140" rx="12" fill="#fff" stroke="#c27a22" stroke-width="2"/></g>
+  <text x="840" y="955" text-anchor="middle" class="t">🌬️ Contrôle d'éolienne (module autonome)</text>
+  <text x="840" y="976" text-anchor="middle" class="s">oriente l'éolienne selon la direction du vent</text>
+  <rect x="590" y="993" width="140" height="56" rx="8" fill="#fcf2e6"/>
+  <text x="660" y="1016" text-anchor="middle" class="lbl">☁️ OpenWeather</text>
+  <text x="660" y="1036" text-anchor="middle" class="p">API météo (vent)</text>
+  <rect x="770" y="993" width="140" height="56" rx="8" fill="#fcf2e6"/>
+  <text x="840" y="1016" text-anchor="middle" class="lbl">🐍 main.py</text>
+  <text x="840" y="1036" text-anchor="middle" class="p">calcul de l'angle</text>
+  <rect x="950" y="993" width="140" height="56" rx="8" fill="#fcf2e6"/>
+  <text x="1020" y="1016" text-anchor="middle" class="lbl">Arduino</text>
+  <text x="1020" y="1036" text-anchor="middle" class="p">servo MG995</text>
+  <line x1="730" y1="1021" x2="768" y2="1021" stroke="#3d4d45" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="910" y1="1021" x2="948" y2="1021" stroke="#3d4d45" stroke-width="2" marker-end="url(#a)"/>
+  <text x="929" y="1013" text-anchor="middle" class="p" style="font-size:9.5px">USB</text>
+  <text x="749" y="1013" text-anchor="middle" class="p" style="font-size:9.5px">HTTP</text>
+
+  <g filter="url(#sh)"><rect x="1150" y="912" width="390" height="166" rx="12" fill="#f3f4f4" stroke="#8a948f" stroke-width="2" stroke-dasharray="8 5"/></g>
+  <text x="1345" y="938" text-anchor="middle" class="t" style="fill:#4a5550">🔭 Travaux futurs</text>
+  <text x="1168" y="964" class="s">• Caméra Raspberry Pi (RTSP) + détection</text>
+  <text x="1180" y="982" class="s">YOLO des EPI (casque, gilet), alertes</text>
+  <text x="1168" y="1004" class="s">• Relier l'éolienne au backend : production</text>
+  <text x="1180" y="1022" class="s">réelle → mint TEC (aujourd'hui simulée)</text>
+  <text x="1168" y="1044" class="s">• Prévision : API de service + entraîner</text>
+  <text x="1180" y="1062" class="s">sur l'historique PostgreSQL des usines</text>
+
+  <!-- IoT -> services arrows -->
+  <path d="M150,923 L150,880 L92,880 L92,645 L180,645 L180,599" fill="none" stroke="#c27a22" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+  <text x="160" y="874" class="lbl" fill="#c27a22">surplus produit → mint TEC</text>
+  <path d="M480,923 L480,880 L575,880 L575,650 L1040,650 L1040,599" fill="none" stroke="#c27a22" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+  <path d="M710,650 L710,599" fill="none" stroke="#c27a22" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a)"/>
+  <text x="1048" y="642" class="lbl" fill="#c27a22">données capteurs</text>
+  <path d="M1110,995 L1148,995" fill="none" stroke="#8a948f" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+
+  <!-- Legend -->
+  <g transform="translate(110,1100)">
+    <line x1="0" y1="0" x2="34" y2="0" stroke="#3b6fb6" stroke-width="2.5"/><text x="42" y="4" class="s">Appels client</text>
+    <line x1="170" y1="0" x2="204" y2="0" stroke="#7a4fb3" stroke-width="2.5"/><text x="212" y="4" class="s">Persistance / ledger</text>
+    <line x1="380" y1="0" x2="414" y2="0" stroke="#c27a22" stroke-width="2.5" stroke-dasharray="7 5"/><text x="422" y="4" class="s">Flux de données terrain</text>
+    <rect x="610" y="-9" width="34" height="18" rx="4" fill="#fff" stroke="#2f8a57" stroke-dasharray="6 4"/><text x="652" y="4" class="s">Module hors-ligne (entraînement)</text>
+    <rect x="900" y="-9" width="34" height="18" rx="4" fill="#f3f4f4" stroke="#8a948f" stroke-dasharray="6 4"/><text x="942" y="4" class="s">Travaux futurs (non implémenté)</text>
+  </g>
+</svg>
+</body></html>

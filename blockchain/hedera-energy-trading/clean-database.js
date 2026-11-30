@@ -30,7 +30,19 @@ async function cleanDatabase() {
     const historyResult = await client.query('DELETE FROM transaction_history');
     console.log(`   ✓ Deleted ${historyResult.rowCount} records`);
 
-    
+    console.log('\n📌 Cleaning trades table...');
+    const tradesResult = await client.query('DELETE FROM trades');
+    console.log(`   ✓ Deleted ${tradesResult.rowCount} records`);
+
+    console.log('\n📌 Cleaning meters table (live meter links)...');
+    const metersResult = await client.query('DELETE FROM meters').catch(() => ({ rowCount: 0 }));
+    console.log(`   ✓ Deleted ${metersResult.rowCount} records`);
+
+    console.log('\n📌 Cleaning factories table...');
+    const factoriesResult = await client.query('DELETE FROM factories');
+    console.log(`   ✓ Deleted ${factoriesResult.rowCount} records`);
+    console.log('   Note: Hedera accounts and TEC already on the testnet are not affected.');
+
     console.log('\n' + '='.repeat(60));
     console.log('✅ All tables cleaned successfully!\n');
 
