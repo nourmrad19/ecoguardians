@@ -16,9 +16,8 @@ The blockchain does not carry the energy: electrons still flow through the exist
 | Component | Role | Folder |
 |---|---|---|
 | Trading platform | REST + WebSocket API, market logic, payments on Hedera | `blockchain/hedera-energy-trading/` |
-| Mobile / web app | Factory interface: login, balances, offers, purchases, history | `flutter_application_1/` |
-| AI models | NILM disaggregation, demand forecasting, predictive maintenance, worker safety | `AI-models/` |
-| IoT interfaces | Wind turbine orientation (Arduino + servo) from live wind data (OpenWeather) | `other-interfaces/Arduino-code+interfaces/` |
+| Web interface | Admin dashboard (market, wallets, live meters) and factory portal (one factory's own view), served by the API | `blockchain/hedera-energy-trading/public/` |
+| Live meters | Replay of real half-hourly solar production and consumption into the factories | `blockchain/hedera-energy-trading/meter-replay.js`, `data/` |
 | First implementation | Early Hedera prototype (ECoin token), kept for reference | `blockchain/files/` |
 
 ## 3. Architecture
@@ -26,33 +25,35 @@ The blockchain does not carry the energy: electrons still flow through the exist
 Diagram: `docs/architecture.png` (and `docs/architecture.html`).
 
 ```
- ┌───────────────────────────────────────────────┐
- │  Flutter app (layer 5 · Application)          │
- └──────────────┬───────────────────┬────────────┘
-       REST + WebSocket (:3001)     │ REST (:3002 / :3003)
- ┌──────────────▼──────────────┐ ┌──▼─────────────────────────┐
- │ Node.js / Express API       │ │ Express → Flask gateways   │
- │ (layer 4 · market rules)    │ │ NILM · predictive maint.   │
- └───────┬──────────────┬──────┘ └────────────────────────────┘
-         │              │ @hashgraph/sdk
- ┌───────▼──────┐ ┌─────▼──────────────────────────────┐
- │ PostgreSQL   │ │ Hedera Hashgraph testnet (layer 3) │
- │ factories,   │ │ TEC token (HTS), 1 account/factory │
- │ trades, hist.│ └────────────────────────────────────┘
- └──────────────┘
- Layers 1–2 (physical / data): solar, wind, sensors;
- in the demo, readings are entered through the API (simulated).
+ ┌─────────────────────────────────────────────────────────────┐
+ │ Web pages served by the API (layer 5 · application)         │
+ │ admin dashboard /   ·   factory portal /factory.html        │
+ └──────────────────────────────┬──────────────────────────────┘
+                                │ REST + WebSocket (:3001)
+ ┌──────────────────────────────▼──────────────────────────────┐
+ │ Node.js / Express API :3001 (layer 4 · market rules)        │
+ │ energy-trading.js: offers, price limits, trades, wallets    │
+ │ meter-replay.js: live meters, one step = 30 min of data     │
+ │ hedera-client.js: signed transfers, mint / burn, mirror     │
+ └───────┬──────────────────┬──────────────────────────▲───────┘
+         │ SQL              │ @hashgraph/sdk           │ readings
+ ┌───────▼──────────┐ ┌─────▼──────────────────────┐ ┌─┴────────────────────┐
+ │ PostgreSQL :5433 │ │ Hedera testnet (layer 3)   │ │ Meter data (1-2)     │
+ │ factories, offers│ │ TEC token (HTS), 1 % fee,  │ │ Ausgrid solar homes, │
+ │ history, meters  │ │ 1 account per factory      │ │ every 30 min of data │
+ └──────────────────┘ └─────────────┬──────────────┘ └──────────────────────┘
+                                    │ proof: HashScan, mirror node
 ```
 
 ### Mapping to the 5-layer architecture (Part 2)
 
 | Layer | In EcoGuardians |
 |---|---|
-| 1. Physical | Solar / wind factories, Arduino + servo, sensors. For the demo: real measured solar production and consumption (Ausgrid dataset) replayed as live meters |
+| 1. Physical | Factories with solar panels and meters. For the demo: real measured solar production and consumption (Ausgrid dataset) replayed as live meters |
 | 2. Data / oracle | `meter-replay.js` (live meters, one reading per 30 min of data), `POST /api/energy/mint`: the API acts as a trusted oracle |
 | 3. Blockchain | Hedera Hashgraph (testnet), Hedera Token Service |
 | 4. Market rules | `energy-trading.js`: offer creation, balance checks, execution, history |
-| 5. Application | Flutter app (Android, iOS, web, desktop) |
+| 5. Application | Admin dashboard and factory portal (web pages served by the API) |
 
 ## 4. Technologies
 
@@ -61,9 +62,8 @@ Diagram: `docs/architecture.png` (and `docs/architecture.html`).
 | Blockchain | Hedera Hashgraph testnet, Hedera Token Service (HTS) | `@hashgraph/sdk` ^2.54.2 |
 | Backend | Node.js, Express, `ws` (WebSocket), `bcrypt` | express ^4.21, ws ^8.16, bcrypt ^5.1 |
 | Database | PostgreSQL 16 (Docker) | `pg` ^8.13 |
-| App | Flutter / Dart, `provider`, `fl_chart`, `http`, WebSocket | see `pubspec.yaml` |
-| AI | Python, PyTorch, TensorFlow/Keras, scikit-learn, Ultralytics YOLO, Flask | see each model's `requirements.txt` |
-| IoT | Arduino (MG995 servo), Python, OpenWeather API | `other-interfaces/` |
+| Web interface | HTML, CSS and plain JavaScript (no framework), WebSocket | `public/index.html`, `public/factory.html` |
+| Data preparation | Python + pandas (one-off script) | `data/prepare-ausgrid.py` |
 | Meter data | Ausgrid *Solar home electricity data*: half-hourly solar production and consumption, 10 homes, Jul 2012 – Jun 2013, CC BY 3.0 AU | `blockchain/hedera-energy-trading/data/` |
 
 ### Why Hedera
@@ -152,8 +152,8 @@ Tables and migrations are applied automatically when the API starts.
 | POST | `/api/offers/:id/accept` | Buy an offer (`buyerId`) |
 | POST | `/api/offers/:id/cancel` | Cancel an offer (seller only) |
 | GET | `/api/trades` | Trades, filterable by status and factory |
-| POST | `/api/trade/create` | Create an offer (Flutter app; `buyerId: "OPEN"` = open) |
-| POST | `/api/trade/execute` | Execute a trade (Flutter app) |
+| POST | `/api/trade/create` | Create an offer (older route; `buyerId: "OPEN"` = open) |
+| POST | `/api/trade/execute` | Execute a trade (older route) |
 | GET | `/api/trade/:tradeId` | Trade details |
 | GET | `/api/factories` | List factories (no secrets) |
 | GET | `/api/factory/:id` | Factory details |
@@ -168,19 +168,6 @@ Tables and migrations are applied automatically when the API starts.
 | PUT | `/api/replay/settings` | `secondsPerStep` and/or `dateTime` (jump) |
 | POST | `/api/replay/link`, `/api/replay/unlink` | Link a factory to a data site (`factoryId`, `siteId`, `scale`) or remove it |
 | GET | `/api/factory/:id/meter` | Live reading, last 24 h curve, today's totals |
-
-### 5.6 Flutter app
-
-Screens: login, dashboard, "My factory", blockchain (balances, transactions), smart contracts (offers and trades), profile. Services: `api_service.dart` (REST) and `websocket_service.dart` (real-time notifications). API addresses are set with `--dart-define` (`API_BASE_URL`, `NILM_API_BASE_URL`, `MODEL2_API_BASE_URL`).
-
-### 5.7 AI models
-
-| Model | Method | Data | Service |
-|---|---|---|---|
-| Disaggregation (NILM) | TCN, Attention-TCN, BiLSTM, AMDA augmentation | SIDED (industrial sites), 288-step windows at 5 min | Flask :5001 + Express |
-| Demand forecasting | GRU (60-step window) | `Hospital Building Dataset.xlsx` | Notebook, `model.h5` |
-| Predictive maintenance | VAE + classifier, 6 failure classes | `predictive_maintenance.csv` | Flask :5002 + Express :3002 |
-| Worker safety | YOLO (helmet, vest) | `best2.pt` weights | Flask, webcam or RTSP stream |
 
 ## 6. Security
 
@@ -204,9 +191,7 @@ Screens: login, dashboard, "My factory", blockchain (balances, transactions), sm
 | Price cap is a placeholder (0.35 TEC/kWh) | Set it from STEG's official medium-voltage tariff, possibly by time of day |
 | Factory portal login has no session token | Real authentication (JWT or sessions) on every route |
 | Dinar deposits and withdrawals are simulated | Payment provider or bank integration |
-| The Flutter app does not list other factories' offers yet | Use `GET /api/offers` and `/wallet` in the app |
-| No automated tests | Jest/Supertest tests on the API, Flutter widget tests |
-| AI models not connected to the market | Use demand forecasts to propose offers automatically |
+| No automated tests | Jest/Supertest tests on the API |
 
 ## 8. References
 

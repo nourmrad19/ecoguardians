@@ -9,8 +9,7 @@ This guide runs the full solution on one PC (Windows, macOS or Linux) and checks
 | Git | recent | cloning the repo |
 | Node.js + npm | 20 LTS (20.17+) or newer | trading API, AI gateways. Node 18.12 crashes at start (`diagChan.tracingChannel is not a function`): the Hedera SDK needs 18.19+ |
 | Docker Desktop | recent | PostgreSQL (or a local PostgreSQL 12+) |
-| Flutter SDK | 3.x | the app |
-| Python | 3.10 or 3.11 | AI services (optional) |
+| Python + pandas | 3.10+ | only to rebuild the meter data file (optional) |
 | Hedera testnet account | free | https://portal.hedera.com — note the Account ID and the **ECDSA (hex)** private key |
 
 ## 2. Ports
@@ -19,10 +18,8 @@ This guide runs the full solution on one PC (Windows, macOS or Linux) and checks
 |---|---|
 | Trading API (REST + WebSocket) | **3001** (what the app expects) |
 | PostgreSQL (Docker) | 5433 |
-| Predictive maintenance: Express / Flask | 3002 / 5002 |
-| NILM: Express / Flask | **3003** / 5001 |
 
-Watch out: by default the trading API listens on 3000 and the NILM gateway on 3001. The settings below avoid the clash.
+Watch out: without `PORT` in `.env`, the API listens on 3000. Set `PORT=3001`.
 
 ## 3. Install
 
@@ -110,48 +107,6 @@ In the dashboard's **Live meters** panel: link each factory to a data site, then
 
 Energy bought on the market goes into the buyer's stock, so it replaces grid power during its next deficits.
 
-### 3.6 Flutter app
-
-```bash
-cd ../../flutter_application_1
-flutter pub get
-flutter run -d chrome
-```
-
-On an Android emulator, `localhost` means the emulator itself:
-
-```bash
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3001
-```
-
-### 3.7 AI services (optional)
-
-**Predictive maintenance**
-
-```bash
-cd AI-models/Failure-detection/flask_server
-python -m venv venv && venv\Scripts\activate      # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-python app.py                                     # :5002
-
-# second terminal
-cd AI-models/Failure-detection/express_server
-cp .env.example .env
-npm install && npm start                          # :3002
-```
-
-**NILM disaggregation** — the trained model is not in the repo: first produce `NILM_SIDED/saved_models/TCN_best.pth` with `workspace.ipynb` (see the reproduction guide).
-
-```bash
-cd AI-models/Desagrigation-model/backend_api
-cp .env.example .env           # set EXPRESS_PORT=3003
-pip install -r python_service/requirements.txt
-python python_service/model_service.py           # :5001
-npm install && npm start                          # :3003
-```
-
-Then run the app with `--dart-define=NILM_API_BASE_URL=http://localhost:3003`.
-
 ## 4. Test
 
 There are no automated tests yet (`npm test` is not set up).
@@ -233,25 +188,7 @@ curl -X POST http://localhost:3001/api/wallet/withdraw -H "Content-Type: applica
 curl "http://localhost:3001/api/factory/factoryA/wallet?onChain=true"   # compares the ledger with the Hedera balance
 ```
 
-### 4.5 Flutter app
-
-1. Log in as `factoryA` / `secret123`: balances are shown.
-2. Create an offer for `factoryB` (buyer filled in), log in as `factoryB` and accept it.
-3. Check the live notification and the updated balances.
-
-Note: the Flutter app does not yet list offers posted by other factories; use the dashboard or the factory portal for the open offer board.
-
-### 4.6 AI
-
-```bash
-curl http://localhost:3002/api/health
-curl -X POST http://localhost:3002/api/predict -H "Content-Type: application/json" \
-  -d '{"air_temperature":300.0,"process_temperature":310.0,"rotational_speed":1500,"torque":40.0,"tool_wear":100,"type_H":0,"type_L":1,"type_M":0}'
-```
-
-Expected: a predicted failure class with its probabilities.
-
-### 4.7 Factory portal and live meters
+### 4.5 Factory portal and live meters
 
 1. Dashboard → **Live meters**: link factoryA to *Big producer · home #157* and factoryB to *Heavy consumer · home #96* (scale 10), then **Start**. The server console shows `✓ Meter replay ready: 10 data sites` at start-up.
 2. Open http://localhost:3001/factory.html as factoryA, and in a private window as factoryB.
@@ -268,8 +205,7 @@ Pause the meters while checking balances: each step changes the energy stock.
 | `ECONNREFUSED 127.0.0.1:5433` | `docker compose ps`; check `DB_PORT` in `.env` |
 | `INVALID_SIGNATURE` on sign-up | the key in `.env` must be the account's **ECDSA** key (hex) |
 | `INSUFFICIENT_PAYER_BALANCE` | top up the testnet account on portal.hedera.com |
-| App can't reach the API | Is the API on 3001? Android emulator: use `10.0.2.2` |
-| Port 3001 already in use | stop the NILM gateway or move it to 3003 |
+| Port 3001 already in use | another program uses it: stop it, or set another `PORT` in `.env` |
 | Reset the data | `node clean-database.js`; to inspect: `node view-database.js` |
 | `diagChan.tracingChannel is not a function` at start | Node older than 18.19: install Node 20 LTS, delete `node_modules`, `npm install` |
 | `BadKeyError` on `npm run init` | `.env` still has the placeholders (or the key went into `.env.example`): put the ECDSA hex key in `.env` |
