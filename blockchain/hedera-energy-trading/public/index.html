@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoGuardians Market</title>
+<style>
+  :root {
+    --bg: #F4F2EA;
+    --panel: #FBFAF5;
+    --ink: #11261E;
+    --muted: #5A6A62;
+    --line: #DEDACB;
+    --green: #2F7D5B;
+    --green-soft: #E2EFE7;
+    --accent: #E3B23C;
+    --accent-soft: #F8ECCB;
+    --danger: #B3412E;
+    --danger-soft: #F6E1DC;
+    --shadow: 0 1px 2px rgba(17, 38, 30, .06), 0 4px 16px rgba(17, 38, 30, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E1E18;
+      --panel: #152A22;
+      --ink: #EDEBE3;
+      --muted: #A3B8AE;
+      --line: #284238;
+      --green: #6BC59A;
+      --green-soft: #1D3A2E;
+      --accent: #E8C15A;
+      --accent-soft: #3A3220;
+      --danger: #E88B79;
+      --danger-soft: #3B241F;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--green); }
+  h1, h2, h3 { margin: 0; line-height: 1.2; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--ink); color: var(--accent); font-weight: 700; }
+  .top-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px; background: var(--green-soft); color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .badge.warn { background: var(--accent-soft); }
+  .badge.err { background: var(--danger-soft); color: var(--danger); }
+
+  main { padding: 20px 24px 48px; max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .kpi .v { font-size: 24px; font-weight: 650; margin-top: 2px; }
+  .kpi.hl { border-color: var(--accent); background: var(--accent-soft); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .col-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+
+  .offer-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: end; }
+  @media (max-width: 760px) { .offer-form { grid-template-columns: 1fr 1fr; } }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid var(--green); outline-offset: 0; }
+  .estimate { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); min-height: 1.2em; }
+
+  .btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--green); }
+  .btn:disabled { opacity: .5; cursor: progress; }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #0E1E18; } }
+  .btn.small { padding: 4px 9px; font-size: 13px; }
+  .btn.danger { color: var(--danger); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  td.r, th.r { text-align: right; }
+  tr:last-child td { border-bottom: none; }
+  .actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+  .actions select { padding: 4px 6px; font-size: 13px; }
+  .empty { padding: 24px 16px; color: var(--muted); text-align: center; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--green-soft); }
+  .pill.open { background: var(--accent-soft); }
+
+  .wallets { display: flex; flex-direction: column; }
+  .wallet { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .wallet:last-child { border-bottom: none; }
+  .wallet-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .bal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bal div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .bal .v { font-size: 18px; font-weight: 650; }
+  .wallet-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .meter-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .meter-bar form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .meter-bar select, .meter-bar input { padding: 4px 6px; font-size: 13px; }
+  .inline { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; }
+  .link-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: end; }
+  @media (max-width: 760px) { .link-form { grid-template-columns: 1fr 1fr; } }
+  .meter-note { padding: 0 16px 12px; margin: 0; }
+  .pos { color: var(--green); }
+  .neg { color: var(--danger); }
+  tr.total td { font-weight: 650; background: var(--bg); }
+
+  dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--panel); color: var(--ink); width: min(640px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(14, 30, 24, .45); }
+  .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow: auto; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .summary { background: var(--bg); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; font-size: 14px; }
+  .summary .total { font-weight: 650; }
+
+  #toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10; max-width: min(420px, calc(100vw - 32px)); }
+  .toast { background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 10px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+  .toast a { color: var(--accent); }
+  .toast.err { background: var(--danger); color: #fff; }
+  @media (max-width: 600px) { .top, main { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">EG</div>
+    <div>
+      <h1>EcoGuardians Market</h1>
+      <p class="muted">Peer-to-peer energy trading between factories · 1 TEC = 1 TND</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <span id="mode" class="badge">Connecting…</span>
+    <a id="tokenLink" class="badge" target="_blank" rel="noopener" hidden></a>
+    <span id="feeBadge" class="badge warn" hidden></span>
+    <button id="btnRegister" class="btn primary" type="button">+ Register factory</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis" aria-label="Platform figures"></section>
+
+  <div class="grid">
+    <div class="col-main">
+      <section class="panel" aria-labelledby="h-meters">
+        <div class="panel-head"><h2 id="h-meters">Live meters</h2><span class="muted" id="meterClock"></span></div>
+        <div class="meter-bar">
+          <span id="meterState" class="badge warn">Paused</span>
+          <button class="btn small primary" type="button" data-replay="toggle" id="btnReplayToggle">Start</button>
+          <button class="btn small" type="button" data-replay="step" title="Play the next 30 minutes of data now">+30 min</button>
+          <label class="inline">Speed<select id="replaySpeed" aria-label="Replay speed"></select></label>
+          <form id="jumpForm" autocomplete="off">
+            <input type="datetime-local" name="dateTime" step="1800" min="2012-07-01T00:00" max="2013-06-30T23:30" required aria-label="Jump to date">
+            <button class="btn small" type="submit">Jump</button>
+            <button class="btn small" type="button" data-replay="now" title="Same day and time as now, in the dataset year">Now</button>
+          </form>
+        </div>
+        <div class="table-wrap"><table id="metersTable"></table></div>
+        <form id="linkForm" class="link-form" autocomplete="off">
+          <label>Factory<select name="factoryId" required></select></label>
+          <label>Data site (real home with solar)<select name="siteId" required></select></label>
+          <label>Scale (× home size)<input name="scale" type="number" min="0.1" max="1000" step="0.1" value="10" required></label>
+          <button class="btn primary" type="submit">Link meter</button>
+        </form>
+        <p class="muted meter-note" id="meterSource"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-offers">
+        <div class="panel-head"><h2 id="h-offers">Offer board</h2><span class="muted" id="offerCount"></span></div>
+        <form id="offerForm" class="offer-form" autocomplete="off">
+          <label>Seller<select name="sellerId" required></select></label>
+          <label>Energy (kWh)<input name="amount" type="number" min="0.001" step="any" required placeholder="20"></label>
+          <label>Price (TEC per kWh)<input name="pricePerUnit" type="number" min="0.01" step="0.01" required placeholder="0.25"></label>
+          <label>Buyer<select name="buyerId"><option value="">Anyone (open offer)</option></select></label>
+          <button class="btn primary" type="submit">Post offer</button>
+          <p class="estimate" id="estimate"></p>
+        </form>
+        <div class="table-wrap"><table id="offersTable"></table></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-trades">
+        <div class="panel-head"><h2 id="h-trades">Completed trades</h2><span class="muted">Fee goes to the platform treasury</span></div>
+        <div class="table-wrap"><table id="tradesTable"></table></div>
+      </section>
+    </div>
+
+    <aside class="panel" aria-labelledby="h-wallets">
+      <div class="panel-head"><h2 id="h-wallets">Wallets</h2><span class="muted" id="walletCount"></span></div>
+      <div id="wallets" class="wallets"></div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="modal">
+  <form method="dialog" id="modalForm">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button class="btn small" value="cancel" formnovalidate aria-label="Close">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </form>
+</dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+const state = { factories: [], offers: [], trades: [], platform: null, acceptAs: {}, busy: false };
+const $ = (s, el = document) => el.querySelector(s);
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tec = (n) => Number(n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const kwh = (n) => Number(n ?? 0).toLocaleString('en-US', { maximumFractionDigits: 3 });
+const time = (s) => s ? new Date(Number(s) * 1000).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const name = (id) => { const f = state.factories.find((x) => x.factoryId === id); return f ? f.name : id; };
+const link = (url, text) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : '';
+const isHedera = () => state.platform && state.platform.mode === 'hedera';
+
+async function api(path, options = {}) {
+  const res = await fetch('/api' + path, {
+    method: options.method || 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
+  return data;
+}
+
+function toast(html, kind = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = html;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), kind === 'err' ? 9000 : 7000);
+}
+
+/** Run an action that may wait for Hedera; lock buttons meanwhile. */
+async function run(label, fn) {
+  if (state.busy) return;
+  state.busy = true;
+  document.querySelectorAll('.btn').forEach((b) => (b.disabled = true));
+  const wait = isHedera() ? setTimeout(() => toast(`${esc(label)}… waiting for Hedera consensus`), 600) : null;
+  try {
+    const result = await fn();
+    const url = result && result.data && result.data.hashscanUrl;
+    toast(`${esc(result.message || label + ' done')}${url ? ' · ' + link(url, 'View on HashScan') : ''}`);
+    return result;
+  } catch (error) {
+    toast(esc(error.message), 'err');
+    throw error;
+  } finally {
+    clearTimeout(wait);
+    state.busy = false;
+    document.querySelectorAll('.btn').forEach((b) => (b.disabled = false));
+    await refresh();
+  }
+}
+
+// ---------------------------------------------------------------- data
+
+async function refresh() {
+  try {
+    const [p, f, o, t, r] = await Promise.all([
+      api('/platform'), api('/factories'), api('/offers'), api('/trades?status=completed&limit=20'),
+      api('/replay').catch(() => ({ data: null }))
+    ]);
+    state.platform = p.data;
+    state.factories = f.data;
+    state.offers = o.data;
+    state.trades = t.data;
+    state.replay = r.data;
+    render();
+  } catch (error) {
+    $('#mode').className = 'badge err';
+    $('#mode').textContent = 'API unreachable';
+  }
+}
+
+function feeFor(total) {
+  const fee = state.platform ? state.platform.fee : null;
+  if (!fee || !fee.percent) return 0;
+  const units = Math.round(total * 100);
+  let f = Math.floor(units * fee.percent / 100);
+  const min = Math.round((fee.minTec || 0) * 100);
+  const max = fee.maxTec ? Math.round(fee.maxTec * 100) : 0;
+  if (min && f < min) f = min;
+  if (max && f > max) f = max;
+  return Math.min(f, units) / 100;
+}
+
+function reservedFor(id) {
+  return state.offers.filter((o) => o.sellerId === id).reduce((s, o) => s + Number(o.amount), 0);
+}
+
+// ---------------------------------------------------------------- render
+
+function render() {
+  renderHeader();
+  renderKpis();
+  renderSelects();
+  renderOffers();
+  renderTrades();
+  renderWallets();
+  renderMeters();
+  updateEstimate();
+}
+
+// ---------------------------------------------------------------- live meters
+
+const SPEED_LABELS = { 1: '1 s per 30 min (1 day = 48 s)', 2: '2 s per 30 min (1 day = 1.6 min)', 5: '5 s per 30 min (1 day = 4 min)',
+  10: '10 s per 30 min (1 day = 8 min)', 30: '30 s per 30 min (1 day = 24 min)', 1800: 'Real time (30 min per 30 min)' };
+
+/** "2013-01-14T06:30" (dataset local time) -> "Mon 14 Jan 2013, 06:30" */
+function simTime(s) {
+  if (!s) return '';
+  return new Date(s + ':00Z').toLocaleString('en-GB', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function siteLabel(s) {
+  return `${s.profile} · home #${s.id} · ${s.capacityKw} kW solar · ${Math.round(s.yearGenKwh / 365)} kWh made / ${Math.round(s.yearConsKwh / 365)} kWh used per day`;
+}
+
+function nowCell(n) {
+  if (!n) return '<span class="muted">waiting for the next step</span>';
+  if (n.net >= 0) return `<span class="pos">+${kwh(n.toStock)} kWh to stock</span>`;
+  const parts = [];
+  if (n.fromStock > 0) parts.push(`${kwh(n.fromStock)} from stock`);
+  if (n.fromGrid > 0) parts.push(`${kwh(n.fromGrid)} from grid`);
+  return `<span class="neg">−${kwh(-n.net)} kWh</span><br><span class="muted">${parts.join(' · ')}</span>`;
+}
+
+function renderMeters() {
+  const r = state.replay;
+  if (!r) { $('#meterClock').textContent = 'Replay unavailable'; return; }
+  $('#meterClock').textContent = r.lastStep ? `Data time ${simTime(r.lastStep)}` : `Starts at ${simTime(r.nextStep)}`;
+  const badge = $('#meterState');
+  badge.className = 'badge ' + (r.running ? '' : 'warn');
+  badge.textContent = r.running ? 'Running' : 'Paused';
+  $('#btnReplayToggle').textContent = r.running ? 'Pause' : 'Start';
+
+  const speed = $('#replaySpeed');
+  if (!speed.options.length) speed.innerHTML = r.speeds.map((s) => `<option value="${s}">${esc(SPEED_LABELS[s] || s + ' s')}</option>`).join('');
+  if (document.activeElement !== speed) speed.value = String(r.secondsPerStep);
+
+  const jump = $('#jumpForm').dateTime;
+  if (document.activeElement !== jump) jump.value = r.nextStep;
+
+  const lf = $('#linkForm');
+  if (!lf.contains(document.activeElement)) {
+    const fsel = lf.factoryId;
+    const fcur = fsel.value;
+    fsel.innerHTML = state.factories.map((f) => `<option value="${esc(f.factoryId)}">${esc(f.name)}${r.links.some((l) => l.factoryId === f.factoryId) ? ' (linked)' : ''}</option>`).join('');
+    if (fcur) fsel.value = fcur;
+    const ssel = lf.siteId;
+    if (!ssel.options.length) ssel.innerHTML = r.sites.map((s) => `<option value="${esc(s.id)}">${esc(siteLabel(s))}</option>`).join('');
+  }
+
+  if (!r.links.length) {
+    $('#metersTable').innerHTML = '<tbody><tr><td class="empty">No factory has a meter yet. Link a factory to a data site below, then press Start.</td></tr></tbody>';
+  } else {
+    const site = (id) => r.sites.find((s) => s.id === id) || {};
+    const rows = r.links.map((l) => `<tr>
+        <td>${esc(l.name || l.factoryId)}<br><span class="muted">home #${esc(l.siteId)} × ${l.scale} · ${esc(site(l.siteId).profile || '')}</span></td>
+        <td class="r num">${l.now ? kwh(l.now.gen) : '–'}</td>
+        <td class="r num">${l.now ? kwh(l.now.cons) : '–'}</td>
+        <td>${nowCell(l.now)}</td>
+        <td class="r num"><span class="pos">${kwh(l.totals.toStock)}</span> / ${kwh(l.totals.fromStock)} / <span class="neg">${kwh(l.totals.fromGrid)}</span></td>
+        <td class="r"><button class="btn small danger" type="button" data-unlink="${esc(l.factoryId)}">Unlink</button></td>
+      </tr>`).join('');
+    const live = r.links.filter((l) => l.now);
+    const gen = live.reduce((s, l) => s + l.now.gen, 0);
+    const cons = live.reduce((s, l) => s + l.now.cons, 0);
+    const total = live.length ? `<tr class="total"><td>Zone total</td><td class="r num">${kwh(gen)}</td><td class="r num">${kwh(cons)}</td>
+        <td>${gen >= cons ? `<span class="pos">zone surplus ${kwh(gen - cons)} kWh</span>` : `<span class="neg">zone deficit ${kwh(cons - gen)} kWh</span>`}</td><td></td><td></td></tr>` : '';
+    $('#metersTable').innerHTML = `<thead><tr><th>Factory · data site</th><th class="r">Produced</th><th class="r">Consumed</th><th>Last 30 min</th>
+      <th class="r">Since linked: to stock / from stock / from grid (kWh)</th><th></th></tr></thead><tbody>${rows}${total}</tbody>`;
+  }
+  $('#meterSource').innerHTML = `Real half-hourly measurements from ${esc(r.dataset.source)} (${esc(r.dataset.from)} to ${esc(r.dataset.to)}), ${link(r.dataset.sourceUrl, 'dataset page')}. Southern hemisphere: summer is December to February. Each home's values are multiplied by the scale to size it like a small factory.`;
+}
+
+function replayAction(action) {
+  const map = {
+    start: ['Start meters', () => api('/replay/start', { method: 'POST' })],
+    pause: ['Pause meters', () => api('/replay/pause', { method: 'POST' })],
+    step: ['+30 min', () => api('/replay/step', { method: 'POST' })]
+  };
+  const [label, fn] = map[action];
+  return run(label, fn).catch(() => {});
+}
+
+/** Live readings pushed by the server at every step. */
+let lastLiveRefresh = 0;
+function connectLive() {
+  let ws;
+  try { ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`); } catch (_) { return; }
+  ws.onmessage = (event) => {
+    let msg = null;
+    try { msg = JSON.parse(event.data); } catch (_) { return; }
+    if (msg.type !== 'meter' || state.busy || $('#modal').open) return;
+    const now = Date.now();
+    if (now - lastLiveRefresh > 1500) { lastLiveRefresh = now; refresh(); }
+  };
+  ws.onclose = () => setTimeout(connectLive, 3000);
+}
+
+function renderHeader() {
+  const p = state.platform;
+  const mode = $('#mode');
+  mode.className = 'badge' + (p.mode === 'hedera' ? '' : ' warn');
+  mode.textContent = p.mode === 'hedera' ? 'Hedera testnet' : 'Database only (no TEC token)';
+  const tl = $('#tokenLink');
+  if (p.token) { tl.hidden = false; tl.href = p.token.hashscanUrl; tl.textContent = `TEC ${p.token.id} ↗`; } else { tl.hidden = true; }
+  const fb = $('#feeBadge');
+  fb.hidden = false;
+  fb.textContent = p.fee.percent ? `Platform fee ${p.fee.percent}% per trade${p.fee.source === 'simulated' ? ' (simulated)' : ''}` : 'No platform fee on this token';
+}
+
+function renderKpis() {
+  const p = state.platform;
+  const items = [
+    ['Platform revenue', `${tec(p.revenue.feesCollectedTec)} TEC`, `= ${tec(p.revenue.feesCollectedTnd)} TND`, true],
+    ['Completed trades', p.volume.completedTrades, `${p.activeOffers} active offer${p.activeOffers === 1 ? '' : 's'}`],
+    ['Energy traded', `${kwh(p.volume.energyKwh)} kWh`, `${kwh(p.energyInWalletsKwh)} kWh in wallets`],
+    ['Trade value', `${tec(p.volume.valueTec)} TEC`, 'paid buyer → seller'],
+    ['TEC in wallets', `${tec(p.tec.inFactoryWallets)} TEC`, `${tec(p.tec.deposited)} deposited · ${tec(p.tec.withdrawn)} withdrawn`],
+    ['Factories', p.factories, p.treasury ? `Treasury ${p.treasury.accountId}` : '']
+  ];
+  $('#kpis').innerHTML = items.map(([label, value, sub, hl]) => `
+    <div class="kpi${hl ? ' hl' : ''}"><div class="muted">${esc(label)}</div><div class="v num">${esc(value)}</div><div class="muted">${esc(sub)}</div></div>`).join('');
+}
+
+function setOptions(select, options, keepFirst) {
+  const current = select.value;
+  const first = keepFirst ? select.options[0].outerHTML : '';
+  select.innerHTML = first + options.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if ([...select.options].some((o) => o.value === current)) select.value = current;
+}
+
+function renderSelects() {
+  const form = $('#offerForm');
+  const opts = state.factories.map((f) => [f.factoryId, `${f.name} (${f.factoryId})`]);
+  setOptions(form.sellerId, opts, false);
+  setOptions(form.buyerId, opts.filter(([id]) => id !== form.sellerId.value), true);
+}
+
+function renderOffers() {
+  const offers = state.offers;
+  $('#offerCount').textContent = offers.length ? `${offers.length} active` : '';
+  if (!offers.length) {
+    $('#offersTable').innerHTML = `<tbody><tr><td class="empty">No active offers. ${state.factories.length < 2 ? 'Register two factories, report a surplus, then post an offer.' : 'Post one with the form above.'}</td></tr></tbody>`;
+    return;
+  }
+  const rows = offers.map((o) => {
+    const fee = feeFor(Number(o.totalPrice));
+    const buyers = o.buyerId ? [o.buyerId] : state.factories.map((f) => f.factoryId).filter((id) => id !== o.sellerId);
+    const chosen = state.acceptAs[o.tradeId] && buyers.includes(state.acceptAs[o.tradeId]) ? state.acceptAs[o.tradeId] : buyers[0];
+    const buyerSelect = o.buyerId
+      ? `<span class="muted">as ${esc(name(o.buyerId))}</span>`
+      : `<select data-accept-as="${esc(o.tradeId)}" aria-label="Buy as">${buyers.map((id) => `<option value="${esc(id)}"${id === chosen ? ' selected' : ''}>${esc(name(id))}</option>`).join('')}</select>`;
+    return `<tr>
+      <td><span class="num">${esc(o.tradeId)}</span><br><span class="muted">${time(o.timestamp)}</span></td>
+      <td>${esc(name(o.sellerId))}</td>
+      <td>${o.buyerId ? esc(name(o.buyerId)) : '<span class="pill open">Open</span>'}</td>
+      <td class="r num">${kwh(o.amount)}</td>
+      <td class="r num">${tec(o.pricePerUnit)}</td>
+      <td class="r num">${tec(o.totalPrice)}</td>
+      <td class="r num">${tec(fee)}</td>
+      <td><div class="actions">${buyers.length ? buyerSelect + `<button class="btn small primary" type="button" data-accept="${esc(o.tradeId)}" data-buyer="${esc(chosen)}">Buy</button>` : ''}
+        <button class="btn small danger" type="button" data-cancel="${esc(o.tradeId)}">Cancel</button></div></td>
+    </tr>`;
+  }).join('');
+  $('#offersTable').innerHTML = `<thead><tr><th>Offer</th><th>Seller</th><th>Buyer</th><th class="r">kWh</th><th class="r">TEC/kWh</th><th class="r">Total</th><th class="r">Fee</th><th></th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderTrades() {
+  const trades = state.trades;
+  if (!trades.length) {
+    $('#tradesTable').innerHTML = '<tbody><tr><td class="empty">No completed trades yet.</td></tr></tbody>';
+    return;
+  }
+  $('#tradesTable').innerHTML = `<thead><tr><th>When</th><th>Seller → Buyer</th><th class="r">kWh</th><th class="r">Paid</th><th class="r">Seller got</th><th class="r">Fee</th><th>Proof</th></tr></thead><tbody>${
+    trades.map((t) => `<tr>
+      <td>${time(t.executedAt || t.timestamp)}</td>
+      <td>${esc(name(t.sellerId))} → ${esc(name(t.buyerId))}</td>
+      <td class="r num">${kwh(t.amount)}</td>
+      <td class="r num">${tec(t.totalPrice)}</td>
+      <td class="r num">${tec(t.sellerReceived ?? t.totalPrice)}</td>
+      <td class="r num">${tec(t.feeAmount)}</td>
+      <td>${t.hashscanUrl ? link(t.hashscanUrl, 'HashScan ↗') : '<span class="muted">off-chain</span>'}</td>
+    </tr>`).join('')}</tbody>`;
+}
+
+function renderWallets() {
+  $('#walletCount').textContent = state.factories.length ? `${state.factories.length} factories` : '';
+  if (!state.factories.length) {
+    $('#wallets').innerHTML = `<div class="empty">No factories yet.<br><br><button class="btn primary" type="button" data-register>Register the first factory</button></div>`;
+    return;
+  }
+  $('#wallets').innerHTML = state.factories.map((f) => {
+    const reserved = reservedFor(f.factoryId);
+    return `<div class="wallet">
+      <div class="wallet-head">
+        <div><h3>${esc(f.name)}</h3><span class="muted">${esc(f.factoryId)} · ${esc(f.energyType)}</span></div>
+        ${f.hederaAccountId ? link(f.hashscanUrl, f.hederaAccountId + ' ↗') : '<span class="muted">no Hedera account</span>'}
+      </div>
+      <div class="bal">
+        <div><div class="muted">Energy</div><div class="v num">${kwh(f.energyBalance)} kWh</div><div class="muted">${reserved ? kwh(reserved) + ' in offers' : 'none in offers'}</div></div>
+        <div><div class="muted">Wallet</div><div class="v num">${tec(f.currencyBalance)} TEC</div><div class="muted">= ${tec(f.currencyBalance)} TND</div></div>
+      </div>
+      <div class="wallet-actions">
+        <button class="btn small" type="button" data-act="surplus" data-id="${esc(f.factoryId)}">+ Surplus</button>
+        <button class="btn small" type="button" data-act="deposit" data-id="${esc(f.factoryId)}">Deposit</button>
+        <button class="btn small" type="button" data-act="withdraw" data-id="${esc(f.factoryId)}">Withdraw</button>
+        <button class="btn small" type="button" data-act="details" data-id="${esc(f.factoryId)}">Details</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/** Put the platform's price limits on a price field; pre-fill the default once. */
+function applyPriceLimits(input) {
+  const p = state.platform && state.platform.pricing;
+  if (!p) return;
+  input.min = p.minPerKwh;
+  input.max = p.maxPerKwh;
+  input.placeholder = tec(p.defaultPerKwh);
+  if (!input.dataset.filled && !input.value) { input.value = p.defaultPerKwh; input.dataset.filled = '1'; }
+}
+
+/** Text about the price limits, or a warning when the price is outside them. */
+function priceNote(price) {
+  const p = state.platform && state.platform.pricing;
+  if (!p) return '';
+  if (price > p.maxPerKwh) return ` Price above the maximum of ${tec(p.maxPerKwh)} TEC/kWh (grid reference price): the offer will be refused.`;
+  if (price > 0 && price < p.minPerKwh) return ` Price below the minimum of ${tec(p.minPerKwh)} TEC/kWh: the offer will be refused.`;
+  return ` Allowed price: ${tec(p.minPerKwh)} to ${tec(p.maxPerKwh)} TEC/kWh (grid reference ${tec(p.gridReferencePerKwh)}).`;
+}
+
+function updateEstimate() {
+  const form = $('#offerForm');
+  applyPriceLimits(form.pricePerUnit);
+  const amount = Number(form.amount.value);
+  const price = Number(form.pricePerUnit.value);
+  const seller = state.factories.find((f) => f.factoryId === form.sellerId.value);
+  if (!seller) { $('#estimate').textContent = ''; return; }
+  const free = Number(seller.energyBalance) - reservedFor(seller.factoryId);
+  let text = `${seller.name} can offer up to ${kwh(free)} kWh.`;
+  if (amount > 0 && price > 0) {
+    const total = Math.round(amount * price * 100) / 100;
+    const fee = feeFor(total);
+    text += ` Buyer pays ${tec(total)} TEC · platform fee ${tec(fee)} TEC · seller receives ${tec(total - fee)} TEC.`;
+  }
+  $('#estimate').textContent = text + priceNote(price);
+}
+
+// ---------------------------------------------------------------- modal
+
+let modalSubmit = null;
+function openModal({ title, body, submit, onSubmit }) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = body;
+  $('#modalFoot').innerHTML = `<button class="btn" value="cancel" formnovalidate>${submit ? 'Cancel' : 'Close'}</button>` +
+    (submit ? `<button class="btn primary" value="ok">${esc(submit)}</button>` : '');
+  modalSubmit = onSubmit || null;
+  $('#modal').showModal();
+  const first = $('#modalBody input');
+  if (first) first.focus();
+}
+
+$('#modalForm').addEventListener('submit', async (e) => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  if (!modalSubmit) return;
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData($('#modalForm')).entries());
+  const handler = modalSubmit;
+  $('#modal').close();
+  try { await handler(data); } catch (_) { /* toast already shown */ }
+});
+
+function amountModal(kind, factory) {
+  const cfg = {
+    surplus: { title: `Report surplus · ${factory.name}`, label: 'Surplus generated (kWh)', submit: 'Credit kWh', step: 'any',
+      note: 'Credits energy only. No TEC is created: TEC only comes from deposits.' },
+    deposit: { title: `Deposit · ${factory.name}`, label: 'Amount (TND → TEC, 1:1)', submit: 'Deposit', step: '0.01',
+      note: isHedera() ? 'The platform mints this TEC on Hedera and sends it to the factory’s account. The dinar payment itself is simulated.' : 'The dinar payment is simulated.' },
+    withdraw: { title: `Withdraw · ${factory.name}`, label: 'Amount (TEC → TND, 1:1)', submit: 'Withdraw', step: '0.01',
+      note: `Available: ${tec(factory.currencyBalance)} TEC. ${isHedera() ? 'The TEC goes back to the treasury and is burned. ' : ''}The dinar payout is simulated.` }
+  }[kind];
+  openModal({
+    title: cfg.title,
+    submit: cfg.submit,
+    body: `<label>${esc(cfg.label)}<input name="amount" type="number" min="0.001" step="${cfg.step}" required></label><p class="muted">${esc(cfg.note)}</p>`,
+    onSubmit: ({ amount }) => {
+      const path = kind === 'surplus' ? '/energy/mint' : `/wallet/${kind}`;
+      return run(cfg.submit, () => api(path, { method: 'POST', body: { factoryId: factory.factoryId, amount: Number(amount) } }));
+    }
+  });
+}
+
+async function walletModal(id) {
+  openModal({ title: `Wallet · ${name(id)}`, body: '<p class="muted">Loading…</p>' });
+  try {
+    const { data: w } = await api(`/factory/${encodeURIComponent(id)}/wallet?onChain=true`);
+    const chain = w.tec.onChain;
+    let chainRow = '<span class="muted">Database-only mode: nothing on-chain.</span>';
+    if (chain && chain.error) chainRow = `<span class="muted">${esc(chain.error)}</span>`;
+    else if (chain) {
+      const match = chain.tec !== null && Math.abs(chain.tec - w.tec.balance) < 0.005;
+      chainRow = `${chain.tec === null ? 'not associated' : tec(chain.tec) + ' TEC'} · ${chain.hbar.toFixed(2)} HBAR · ${match ? 'matches the ledger ✓' : 'differs from the ledger (mirror node may lag a few seconds)'}`;
+    }
+    const history = w.history.map((h) => `<tr><td>${time(h.timestamp)}</td><td>${esc(h.transactionType.replace('_', ' ').toLowerCase())}${h.relatedFactoryId ? ' · ' + esc(name(h.relatedFactoryId)) : ''}</td><td class="r num">${kwh(h.amount)} ${esc(h.unit || '')}</td><td>${h.hashscanUrl ? link(h.hashscanUrl, '↗') : ''}</td></tr>`).join('');
+    const offers = [...w.offersAsSeller, ...w.offersForMe].map((o) => `<tr><td>${esc(o.tradeId)}</td><td>${o.sellerId === id ? 'Selling' : 'Offered to me'}</td><td class="r num">${kwh(o.amount)} kWh</td><td class="r num">${tec(o.totalPrice)} TEC</td></tr>`).join('');
+    $('#modalBody').innerHTML = `
+      <div class="summary">
+        <span>Hedera account</span><span>${w.factory.hederaAccountId ? link(w.factory.hashscanUrl, w.factory.hederaAccountId + ' ↗') : '—'}</span>
+        <span>Energy balance</span><span class="num">${kwh(w.energy.balance)} kWh</span>
+        <span>Reserved in offers</span><span class="num">${kwh(w.energy.reservedInOffers)} kWh</span>
+        <span>Free to sell</span><span class="num">${kwh(w.energy.freeToSell)} kWh</span>
+        <span class="total">TEC balance (ledger)</span><span class="total num">${tec(w.tec.balance)} TEC = ${tec(w.tec.valueTnd)} TND</span>
+        <span>On Hedera</span><span>${chainRow}</span>
+      </div>
+      <h3>Active offers</h3>
+      ${offers ? `<div class="table-wrap"><table><tbody>${offers}</tbody></table></div>` : '<p class="muted">None.</p>'}
+      <h3>History</h3>
+      ${history ? `<div class="table-wrap"><table><tbody>${history}</tbody></table></div>` : '<p class="muted">Nothing yet.</p>'}`;
+  } catch (error) {
+    $('#modalBody').innerHTML = `<p>${esc(error.message)}</p>`;
+  }
+}
+
+function registerModal() {
+  openModal({
+    title: 'Register a factory',
+    submit: 'Register',
+    body: `<div class="form-grid">
+        <label>Factory ID<input name="factoryId" required pattern="[A-Za-z0-9_-]{2,40}" placeholder="factoryA"></label>
+        <label>Name<input name="name" required placeholder="Solar factory A"></label>
+        <label>Password<input name="password" type="password" minlength="6" required></label>
+        <label>Energy type<select name="energyType"><option value="solar">Solar</option><option value="wind">Wind</option><option value="footstep">Footstep</option><option value="grid">Grid only</option></select></label>
+        <label>Starting energy (kWh)<input name="initialBalance" type="number" min="0" step="any" value="0"></label>
+        <label>Initial deposit (TND → TEC)<input name="currencyBalance" type="number" min="0" step="0.01" value="0"></label>
+      </div>
+      <p class="muted">${isHedera() ? 'Creates a Hedera account for the factory and links it to the TEC token. Takes a few seconds.' : 'Database-only mode: no Hedera account is created.'}</p>`,
+    onSubmit: (data) => run('Register', () => api('/factory/register', { method: 'POST', body: data }))
+  });
+}
+
+function acceptModal(offer, buyerId) {
+  const total = Number(offer.totalPrice);
+  const fee = feeFor(total);
+  const buyer = state.factories.find((f) => f.factoryId === buyerId);
+  const short = buyer && Number(buyer.currencyBalance) < total;
+  openModal({
+    title: `Buy ${kwh(offer.amount)} kWh`,
+    submit: 'Confirm purchase',
+    body: `<div class="summary">
+        <span>Seller</span><span>${esc(name(offer.sellerId))}</span>
+        <span>Buyer</span><span>${esc(name(buyerId))} (has ${buyer ? tec(buyer.currencyBalance) : '?'} TEC)</span>
+        <span>Energy</span><span class="num">${kwh(offer.amount)} kWh × ${tec(offer.pricePerUnit)} TEC</span>
+        <span class="total">Buyer pays</span><span class="total num">${tec(total)} TEC</span>
+        <span>Platform fee</span><span class="num">${tec(fee)} TEC</span>
+        <span>Seller receives</span><span class="num">${tec(total - fee)} TEC</span>
+      </div>
+      ${short ? '<p class="muted">The buyer does not have enough TEC: deposit first, or the trade will be refused.</p>' : ''}
+      <p class="muted">${isHedera() ? 'The TEC moves on Hedera; the network deducts the fee and sends it to the treasury.' : 'Database-only mode: the fee is simulated.'}</p>`,
+    onSubmit: () => run('Purchase', () => api(`/offers/${encodeURIComponent(offer.tradeId)}/accept`, { method: 'POST', body: { buyerId } }))
+  });
+}
+
+// ---------------------------------------------------------------- events
+
+$('#btnRegister').addEventListener('click', registerModal);
+
+$('#offerForm').addEventListener('input', (e) => {
+  if (e.target.name === 'sellerId') renderSelects();
+  updateEstimate();
+});
+
+$('#offerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const body = {
+    sellerId: form.sellerId.value,
+    buyerId: form.buyerId.value || undefined,
+    amount: Number(form.amount.value),
+    pricePerUnit: Number(form.pricePerUnit.value)
+  };
+  try {
+    await run('Post offer', () => api('/offers', { method: 'POST', body }));
+    form.amount.value = '';
+    updateEstimate();
+  } catch (_) { /* toast shown */ }
+});
+
+document.addEventListener('change', (e) => {
+  const id = e.target.dataset && e.target.dataset.acceptAs;
+  if (id) {
+    state.acceptAs[id] = e.target.value;
+    const btn = document.querySelector(`[data-accept="${CSS.escape(id)}"]`);
+    if (btn) btn.dataset.buyer = e.target.value;
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  if (!t || state.busy) return;
+  if (t.dataset.register !== undefined) return registerModal();
+  if (t.dataset.accept) {
+    const offer = state.offers.find((o) => o.tradeId === t.dataset.accept);
+    if (offer) acceptModal(offer, t.dataset.buyer);
+  }
+  if (t.dataset.cancel) {
+    const offer = state.offers.find((o) => o.tradeId === t.dataset.cancel);
+    if (offer) run('Cancel offer', () => api(`/offers/${encodeURIComponent(offer.tradeId)}/cancel`, { method: 'POST', body: { sellerId: offer.sellerId } })).catch(() => {});
+  }
+  if (t.dataset.replay) {
+    const r = state.replay;
+    if (t.dataset.replay === 'toggle') return replayAction(r && r.running ? 'pause' : 'start');
+    if (t.dataset.replay === 'now') {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const half = d.getMinutes() < 30 ? '00' : '30';
+      const value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${half}`;
+      return run('Jump to now', () => api('/replay/settings', { method: 'PUT', body: { dateTime: value } })).catch(() => {});
+    }
+    return replayAction(t.dataset.replay);
+  }
+  if (t.dataset.unlink) {
+    return run('Unlink meter', () => api('/replay/unlink', { method: 'POST', body: { factoryId: t.dataset.unlink } })).catch(() => {});
+  }
+  if (t.dataset.act) {
+    const factory = state.factories.find((f) => f.factoryId === t.dataset.id);
+    if (!factory) return;
+    if (t.dataset.act === 'details') walletModal(factory.factoryId);
+    else amountModal(t.dataset.act, factory);
+  }
+});
+
+$('#replaySpeed').addEventListener('change', (e) => {
+  run('Speed', () => api('/replay/settings', { method: 'PUT', body: { secondsPerStep: Number(e.target.value) } })).catch(() => {});
+});
+
+$('#jumpForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const value = e.target.dateTime.value.slice(0, 16);
+  run('Jump', () => api('/replay/settings', { method: 'PUT', body: { dateTime: value } })).catch(() => {});
+});
+
+$('#linkForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const body = { factoryId: form.factoryId.value, siteId: form.siteId.value, scale: Number(form.scale.value) };
+  run('Link meter', () => api('/replay/link', { method: 'POST', body })).then(() => form.factoryId.blur()).catch(() => {});
+});
+
+refresh();
+connectLive();
+setInterval(() => { if (!state.busy && !$('#modal').open) refresh(); }, 5000);
+</script>
+</body>
+</html>
